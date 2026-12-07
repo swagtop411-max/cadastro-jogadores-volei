@@ -4,10 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return signedIn() && (
-        request.auth.token.admin == true ||
-        request.auth.token.email == 'swagtop411@gmail.com'
-      );
+      // Admin somente via custom claim (Admin SDK). E-mail hardcoded removido.
+      return signedIn() && request.auth.token.admin == true;
     }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function authEmail() { return request.auth.token.email; }
@@ -149,7 +147,8 @@ service cloud.firestore {
 
     match /site_stats/{eventId} {
       allow read, delete: if isAdmin();
-      allow create: if request.resource.data.nome is string && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 60
+      allow create: if signedIn()
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 60
         && request.resource.data.pagina is string && request.resource.data.pagina.size() <= 200
         && request.resource.data.visitante is string && request.resource.data.visitante.size() <= 120
         && request.resource.data.dispositivo in ['Celular','Tablet','Computador']
@@ -193,27 +192,11 @@ service cloud.firestore {
     }
 
     match /perfis/{uid} {
-      allow read: if true;
-      allow create: if (isOwner(uid) || isAdmin())
-        && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid','nome','cidade','uf','modalidade','posicao','categoria','time','bio','fotoUrl','fotoPath','capaUrl','capaPath','historicoCampeonatos','handle','instagramUrl'])
-        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
-        && request.resource.data.cidade is string && request.resource.data.cidade.size() >= 2 && request.resource.data.cidade.size() <= 100
-        && validUf(request.resource.data.uf) && validCategoria(request.resource.data.categoria)
-        && request.resource.data.historicoCampeonatos is list && request.resource.data.historicoCampeonatos.size() <= 30
-        && request.resource.data.get('handle','') is string && request.resource.data.get('handle','').size() <= 40
-        && request.resource.data.get('instagramUrl','') is string && request.resource.data.get('instagramUrl','').size() <= 300;
-      allow update: if (isOwner(uid) || isAdmin())
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.keys().hasOnly(['uid','nome','cidade','uf','modalidade','posicao','categoria','time','bio','fotoUrl','fotoPath','capaUrl','capaPath','historicoCampeonatos','handle','instagramUrl'])
-        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
-        && request.resource.data.cidade is string && request.resource.data.cidade.size() >= 2 && request.resource.data.cidade.size() <= 100
-        && validUf(request.resource.data.uf) && validCategoria(request.resource.data.categoria)
-        && request.resource.data.historicoCampeonatos is list && request.resource.data.historicoCampeonatos.size() <= 30
-        && request.resource.data.get('handle','') is string && request.resource.data.get('handle','').size() <= 40
-        && request.resource.data.get('instagramUrl','') is string && request.resource.data.get('instagramUrl','').size() <= 300;
+      // Leitura anonima so de perfil publico (config_perfis.privado == false).
+      // Dono e admin sempre podem ler. get() em profilePrivate() nao depende
+      // da regra de leitura de config_perfis.
+      allow read: if isAdmin() || isOwner(uid) || !profilePrivate(uid);
       allow delete: if isAdmin() || isOwner(uid);
-    
 
       allow create: if (isOwner(uid) || isAdmin())
         && request.resource.data.uid == uid
@@ -344,7 +327,7 @@ service cloud.firestore {
 
 
     match /config_perfis/{uid} {
-      allow read: if true;
+      allow read: if signedIn();
       allow create, update: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.privado is bool
@@ -402,7 +385,11 @@ service cloud.firestore {
     }
 
     match /atletas/{atletaId} {
-      allow read: if true;
+      // Diretorio/ranking anonimo mantido, exceto atleta de perfil privado.
+      // RESIDUO: a leitura e do documento inteiro (contato/nascimento/
+      // observacoes/instagramUrl tambem vazam); regras nao filtram campos.
+      // Protecao real de PII exige a migracao para privado/dados (item 2/3).
+      allow read: if isAdmin() || isOwner(resource.data.get('ownerUid','')) || !profilePrivate(resource.data.get('ownerUid',''));
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (
         signedIn() && resource.data.ownerUid == request.auth.uid
@@ -417,8 +404,11 @@ service cloud.firestore {
 
     match /apoiadores/{apoiadorId} { allow read: if true; allow write: if isAdmin(); }
     match /apoiadores_pendentes/{pedidoId} {
-      allow create: if request.resource.data.keys().hasAll(['empresa','responsavel','contato','cidade','link','plano','planoId','valor','status','aprovacao','criadoEm'])
-        && request.resource.data.keys().hasOnly(['empresa','responsavel','contato','cidade','link','imagem','plano','planoId','valor','status','aprovacao','criadoEm'])
+      allow create: if signedIn()
+        && (request.resource.data.get('ownerUid','') == '' || request.resource.data.get('ownerUid','') == request.auth.uid)
+        && (request.resource.data.get('ownerEmail','') == '' || request.resource.data.get('ownerEmail','') == authEmail())
+        && request.resource.data.keys().hasAll(['empresa','responsavel','contato','cidade','link','plano','planoId','valor','status','aprovacao','criadoEm'])
+        && request.resource.data.keys().hasOnly(['empresa','responsavel','contato','cidade','link','imagem','plano','planoId','valor','status','aprovacao','criadoEm','ownerUid','ownerEmail'])
         && request.resource.data.empresa is string && request.resource.data.empresa.size() >= 2 && request.resource.data.empresa.size() <= 100
         && request.resource.data.responsavel is string && request.resource.data.responsavel.size() >= 2 && request.resource.data.responsavel.size() <= 100
         && request.resource.data.contato is string && request.resource.data.contato.size() >= 5 && request.resource.data.contato.size() <= 120
@@ -452,8 +442,11 @@ service cloud.firestore {
 
     match /campeonatos/{campeonatoId} { allow read: if isAdmin() || resource.data.publicado == true; allow create, update, delete: if isAdmin(); }
     match /campeonatos_pendentes/{campeonatoId} {
-      allow create: if request.resource.data.keys().hasAll(['nome','organizador','data','local','descricao','imagem','linkOrganizador','publicado','status','aprovacao','criadoEm'])
-        && request.resource.data.keys().hasOnly(['nome','organizador','data','local','descricao','imagem','linkOrganizador','publicado','status','aprovacao','criadoEm'])
+      allow create: if signedIn()
+        && (request.resource.data.get('ownerUid','') == '' || request.resource.data.get('ownerUid','') == request.auth.uid)
+        && (request.resource.data.get('ownerEmail','') == '' || request.resource.data.get('ownerEmail','') == authEmail())
+        && request.resource.data.keys().hasAll(['nome','organizador','data','local','descricao','imagem','linkOrganizador','publicado','status','aprovacao','criadoEm'])
+        && request.resource.data.keys().hasOnly(['nome','organizador','data','local','descricao','imagem','linkOrganizador','publicado','status','aprovacao','criadoEm','ownerUid','ownerEmail'])
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
         && request.resource.data.organizador is string && request.resource.data.organizador.size() >= 2 && request.resource.data.organizador.size() <= 100
         && request.resource.data.data is string && request.resource.data.data.size() >= 8 && request.resource.data.data.size() <= 20
@@ -467,7 +460,7 @@ service cloud.firestore {
     }
 
     match /atletas_pendentes/{atletaId} {
-      allow create: if (((signedIn() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerEmail == authEmail()) || (!signedIn() && request.resource.data.ownerUid == '' && request.resource.data.ownerEmail == ''))
+      allow create: if ((signedIn() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerEmail == authEmail())
         && request.resource.data.keys().hasAll(['ownerUid','ownerEmail','nome','nascimento','cidade','uf','contato','categoria','time','foto','status','aprovacao','criadoEm','modalidades','posicoes','modalidade','posicao','observacoes','plano','planoId','valorPlano','planoStatus'])
         && request.resource.data.keys().hasOnly(['ownerUid','ownerEmail','nome','nascimento','cidade','uf','contato','categoria','time','foto','status','aprovacao','criadoEm','modalidades','posicoes','modalidade','posicao','observacoes','instagramUrl','historicoCampeonatos','historicoEquipes','plano','planoId','valorPlano','planoStatus','pagamentoConfirmado'])
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
@@ -494,13 +487,13 @@ service cloud.firestore {
     }
 
     match /equipes/{equipeId} {
-      allow read: if true;
+      allow read: if isAdmin() || isOwner(resource.data.get('ownerUid','')) || !profilePrivate(resource.data.get('ownerUid',''));
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == resource.data.ownerUid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome','uf','cidade','modalidade','categoria','logo','atletas']));
     }
     match /equipes/{equipeId}/privado/{documento} { allow read: if isAdmin() || (signedIn() && get(/databases/$(database)/documents/equipes/$(equipeId)).data.ownerUid == request.auth.uid); allow write: if isAdmin(); }
     match /equipes_pendentes/{equipeId} {
-      allow create: if (((signedIn() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerEmail == authEmail()) || (!signedIn() && request.resource.data.ownerUid == '' && request.resource.data.ownerEmail == ''))
+      allow create: if ((signedIn() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerEmail == authEmail())
         && request.resource.data.keys().hasAll(['ownerUid','ownerEmail','nome','responsavel','uf','cidade','modalidade','categoria','contato','logo','atletas','plano','planoId','valorPlano','planoStatus','status','aprovacao','criadoEm'])
         && request.resource.data.keys().hasOnly(['ownerUid','ownerEmail','nome','responsavel','uf','cidade','modalidade','categoria','contato','logo','atletas','plano','planoId','valorPlano','planoStatus','status','aprovacao','criadoEm','pagamentoConfirmado'])
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
@@ -531,7 +524,7 @@ service cloud.firestore {
         && request.resource.data.tipo in ['imagem','carrossel']
         && request.resource.data.visibilidade in ['publico','privado']
         && ((profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'privado') || (!profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'publico'))
-        && request.resource.data.aprovado == true && request.resource.data.status == 'publicado'
+        && request.resource.data.aprovado == false && request.resource.data.status == 'pendente'
         && request.resource.data.criadoEm is timestamp
         && request.resource.data.get('nome','Atleta') is string && request.resource.data.get('nome','Atleta').size() <= 100
         && request.resource.data.get('texto','') is string && request.resource.data.get('texto','').size() <= 2200
@@ -558,7 +551,7 @@ service cloud.firestore {
         && socialTargetAllowed(request.resource.data.publicacaoId)
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 100
         && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 500
-        && request.resource.data.aprovado == true && request.resource.data.status == 'publicado'
+        && request.resource.data.aprovado == false && request.resource.data.status == 'pendente'
         && request.resource.data.criadoEm is timestamp
         && request.resource.data.keys().hasOnly(['ownerUid','ownerEmail','publicacaoId','nome','texto','parentCommentId','aprovado','status','criadoEm']);
       allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == resource.data.ownerUid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['texto']));
@@ -571,7 +564,7 @@ service cloud.firestore {
       allow delete: if isOwner(uid); allow update: if false;
     }
     match /curtidas_perfis/{perfilId}/usuarios/{uid} {
-      allow read: if true;
+      allow read: if signedIn() && (isAdmin() || isOwner(perfilId) || !profilePrivate(perfilId));
       allow create: if isOwner(uid) && !isBlocked(uid, perfilId) && request.resource.data.keys().hasOnly(['uid','criadoEm']) && request.resource.data.uid == uid && request.resource.data.criadoEm is timestamp && (exists(/databases/$(database)/documents/atletas/$(perfilId)) || exists(/databases/$(database)/documents/perfis/$(perfilId)));
       allow delete: if isOwner(uid); allow update: if false;
     }
@@ -601,7 +594,7 @@ service cloud.firestore {
         && request.resource.data.visibilidade in ['publico','privado']
         && ((profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'privado') || (!profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'publico'))
         && request.resource.data.criadoEm is timestamp && request.resource.data.expiraEm is timestamp && request.resource.data.expiraEm > request.resource.data.criadoEm
-        && request.resource.data.aprovado == true && request.resource.data.status == 'publicado';
+        && request.resource.data.aprovado == false && request.resource.data.status == 'pendente';
       allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == resource.data.ownerUid && request.resource.data.aprovado == resource.data.aprovado && request.resource.data.status == resource.data.status && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['legenda','visibilidade'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['visibilidade']) || ((profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'privado') || (!profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'publico'))));
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
@@ -629,7 +622,7 @@ service cloud.firestore {
         && request.resource.data.get('hashtags',[]) is list && request.resource.data.get('hashtags',[]).size() <= 30
         && request.resource.data.get('mencoes',[]) is list && request.resource.data.get('mencoes',[]).size() <= 20
         && request.resource.data.criadoEm is timestamp
-        && request.resource.data.aprovado == true && request.resource.data.status == 'publicado'
+        && request.resource.data.aprovado == false && request.resource.data.status == 'pendente'
         && request.resource.data.keys().hasOnly(['ownerUid','nome','videoUrl','videoPath','videoMime','videoTamanho','legenda','hashtags','mencoes','visibilidade','aprovado','status','criadoEm']);
       allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == resource.data.ownerUid && request.resource.data.aprovado == resource.data.aprovado && request.resource.data.status == resource.data.status && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['legenda','hashtags','mencoes','visibilidade'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['visibilidade']) || ((profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'privado') || (!profilePrivate(request.auth.uid) && request.resource.data.visibilidade == 'publico'))));
@@ -734,7 +727,7 @@ service cloud.firestore {
     }
 
     match /seguidores/{perfilUid}/usuarios/{followerUid} {
-      allow read: if true;
+      allow read: if signedIn() && (isAdmin() || isOwner(perfilUid) || !profilePrivate(perfilUid));
       allow create: if followerUid != perfilUid
         && exists(/databases/$(database)/documents/perfis/$(perfilUid))
         && !isBlocked(followerUid, perfilUid)
@@ -749,7 +742,7 @@ service cloud.firestore {
       allow update: if false;
     }
     match /seguindo/{perfilUid}/usuarios/{followedUid} {
-      allow read: if true;
+      allow read: if signedIn() && (isAdmin() || isOwner(perfilUid) || !profilePrivate(perfilUid));
       allow create: if followedUid != perfilUid
         && exists(/databases/$(database)/documents/perfis/$(followedUid))
         && !isBlocked(perfilUid, followedUid)

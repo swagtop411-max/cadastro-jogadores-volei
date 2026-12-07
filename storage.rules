@@ -2,11 +2,8 @@ rules_version = '2';
 
 service firebase.storage {
   function isAdmin() {
-    return request.auth != null
-      && (
-        request.auth.token.admin == true
-        || request.auth.token.email == 'swagtop411@gmail.com'
-      );
+    // Admin somente via custom claim (Admin SDK). E-mail hardcoded removido.
+    return request.auth != null && request.auth.token.admin == true;
   }
 
   function isOwner(uid) {
@@ -45,7 +42,9 @@ service firebase.storage {
     }
 
     match /usuarios/{uid}/publicacoes/{fileName} {
-      allow read: if true;
+      // Leitura exige login. LIMITACAO: o Storage nao consulta o Firestore,
+      // entao nao ha como amarrar a leitura a aprovacao do documento aqui.
+      allow read: if request.auth != null;
       allow create: if isOwner(uid)
         && isImage()
         && request.resource.size <= 10 * 1024 * 1024;
@@ -54,7 +53,7 @@ service firebase.storage {
     }
 
     match /usuarios/{uid}/videos/{fileName} {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow create: if isOwner(uid)
         && isVideo()
         && request.resource.size <= 45 * 1024 * 1024;
@@ -63,7 +62,7 @@ service firebase.storage {
     }
 
     match /usuarios/{uid}/stories/{fileName} {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow create: if isOwner(uid)
         && (
           (isImage() && request.resource.size <= 10 * 1024 * 1024)
