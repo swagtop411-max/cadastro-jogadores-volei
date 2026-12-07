@@ -82,12 +82,18 @@ async function render(){
 
 async function load(){
   try{
+    // BLOQUEIO (moderação real): esconde vídeos de quem EU bloqueei. Quem ME bloqueou
+    // não pode ser detectado no cliente (leitura de bloqueios/{outro} é só do dono,
+    // pelas regras); o bloqueio total exige !isBlocked(...) nas regras de leitura
+    // de videos + Cloud Function p/ acesso direto por ID.
+    let blocked=new Set();
+    if(currentUser){try{const snap=await getDocs(collection(db,"bloqueios",currentUser.uid,"usuarios"));snap.docs.forEach(d=>blocked.add(d.id))}catch{}}
     const snap=await getDocs(query(collection(db,"videos"),where("aprovado","==",true),where("visibilidade","==","publico"),limit(120)));
-    videos=snap.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.videoUrl&&v.ownerUid).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm));
+    videos=snap.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.videoUrl&&v.ownerUid&&!blocked.has(v.ownerUid)).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm));
     await loadLiked();
     await render();
   }catch(error){console.error("Reels:",error);$("reelsFeed").innerHTML='<div class="reels-empty"><div><strong>Não foi possível carregar os vídeos.</strong><span>Tente novamente em alguns instantes.</span></div></div>'}
 }
 
-onAuthStateChanged(auth,async user=>{currentUser=user;if(videos.length){await loadLiked();await render()}});
+onAuthStateChanged(auth,async user=>{currentUser=user;await load()});
 load();

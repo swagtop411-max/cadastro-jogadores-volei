@@ -836,12 +836,12 @@ async function publishPhoto(file) {
     mencoes: mentions(legenda),
     armazenamento: "cloudinary",
     visibilidade,
-    aprovado: true,
-    status: "publicado",
+    aprovado: false,
+    status: "pendente",
     criadoEm: Timestamp.now()
   });
 
-  status("Foto publicada com sucesso!", true);
+  status("Foto enviada! Ela aparece no seu perfil após a aprovação.", true);
   if ($("captionInput")) $("captionInput").value = "";
 }
 
@@ -868,12 +868,12 @@ async function publishVideo(file) {
     hashtags: hashtags(legenda),
     mencoes: mentions(legenda),
     visibilidade,
-    aprovado: true,
-    status: "publicado",
+    aprovado: false,
+    status: "pendente",
     criadoEm: Timestamp.now()
   });
 
-  status("Vídeo publicado com sucesso!", true);
+  status("Vídeo enviado! Ele aparece no seu perfil após a aprovação.", true);
   if ($("captionInput")) $("captionInput").value = "";
 }
 
@@ -903,11 +903,11 @@ async function publishStory(file) {
     visibilidade,
     criadoEm: created,
     expiraEm: expires,
-    aprovado: true,
-    status: "publicado"
+    aprovado: false,
+    status: "pendente"
   });
 
-  status("Story publicado com sucesso!", true);
+  status("Story enviado! Ele aparece após a aprovação.", true);
   if ($("captionInput")) $("captionInput").value = "";
 }
 
@@ -933,29 +933,33 @@ async function loadMedia() {
     ]);
 
     const createdMs = data => data?.criadoEm?.toMillis?.() || 0;
+    const pendingBadge = '<span style="position:absolute;left:6px;top:6px;z-index:2;padding:4px 8px;border-radius:20px;background:rgba(7,24,39,.8);color:#fff;font-size:9px;font-weight:900">⏳ Aguardando aprovação</span>';
+    const isPending = data => data?.aprovado !== true && data?.status !== "rejeitado";
     const items = [
       ...photosSnap.docs.map(item => ({
         t: "img",
         url: item.data().imagemUrl || item.data().imagem,
-        created: createdMs(item.data())
+        created: createdMs(item.data()),
+        pending: isPending(item.data())
       })),
       ...videosSnap.docs.map(item => ({
         t: "video",
         url: item.data().videoUrl,
-        created: createdMs(item.data())
+        created: createdMs(item.data()),
+        pending: isPending(item.data())
       }))
     ].filter(item => item.url).sort((a, b) => b.created - a.created);
 
     $("gallery").innerHTML = items.length
-      ? items.map(item => item.t === "img"
+      ? items.map(item => {const media = item.t === "img"
         ? `<img src="${esc(item.url)}" loading="lazy" alt="Publicação do atleta">`
-        : `<video src="${esc(item.url)}" controls preload="metadata"></video>`
-      ).join("")
+        : `<video src="${esc(item.url)}" controls preload="metadata"></video>`;
+        return item.pending ? `<span style="position:relative;display:block">${media}${pendingBadge}</span>` : media}).join("")
       : '<span class="empty">Suas publicações aparecerão aqui.</span>';
 
     const now = new Date();
     const stories = storiesSnap.docs
-      .map(item => item.data())
+      .map(item => ({...item.data(), _pending: isPending(item.data())}))
       .filter(data => (data.expiraEm?.toDate?.() || new Date(0)) > now)
       .sort((a, b) => createdMs(b) - createdMs(a));
 
@@ -963,9 +967,10 @@ async function loadMedia() {
       ? stories.map(data => {
         const url = esc(data.mediaUrl || "");
         const type = data.mediaType || data.tipo;
-        return type === "video"
+        const media = type === "video"
           ? `<video src="${url}" controls preload="metadata"></video>`
           : `<img src="${url}" loading="lazy" alt="Story do atleta">`;
+        return data._pending ? `<span style="position:relative;display:block">${media}${pendingBadge}</span>` : media;
       }).join("")
       : '<span class="empty">Seus stories ativos aparecerão aqui.</span>';
   } catch (error) {

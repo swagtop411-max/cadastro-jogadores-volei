@@ -20,8 +20,9 @@ async function handleSubmit(event){
  try{
   let upload=null;if(file)upload=await uploadCloudinary(file,{maxBytes:25*1024*1024,allowImage:true,allowVideo:false,tags:["cadastro-de-atletas","publicacoes","comunidade"]});
   let nome=user.displayName||"Atleta";try{const p=await getDoc(doc(db,"perfis",user.uid));if(p.exists()&&p.data().nome)nome=p.data().nome}catch{}
-  await addDoc(collection(db,"publicacoes"),{ownerUid:user.uid,ownerEmail:user.email||"",nome,texto:body,imagem:upload?.url||"",imagemUrl:upload?.url||"",imagemPath:upload?.path||"",imagemMime:upload?.mime||"image/jpeg",imagemTamanho:Number(upload?.size||0),legenda:body,tipo:"imagem",midias:[],hashtags:[],mencoes:[],armazenamento:upload?"cloudinary":"nenhum",aprovado:true,status:"publicado",criadoEm:serverTimestamp()});
-  form.reset();if($("postCounter"))$("postCounter").textContent="0";const preview=$("photoPreview");if(preview){preview.classList.add("hidden");preview.innerHTML=""}setStatus("Publicado no feed!","success");
+  let visibilidade="publico";try{const c=await getDoc(doc(db,"config_perfis",user.uid));if(c.exists()&&c.data()?.privado===true)visibilidade="privado"}catch{}
+  await addDoc(collection(db,"publicacoes"),{ownerUid:user.uid,ownerEmail:user.email||"",nome,texto:body,imagem:upload?.url||"",imagemUrl:upload?.url||"",imagemPath:upload?.path||"",imagemMime:upload?.mime||"image/jpeg",imagemTamanho:Number(upload?.size||0),legenda:body,tipo:"imagem",midias:[],hashtags:[],mencoes:[],armazenamento:upload?"cloudinary":"nenhum",visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp()});
+  form.reset();if($("postCounter"))$("postCounter").textContent="0";const preview=$("photoPreview");if(preview){preview.classList.add("hidden");preview.innerHTML=""}setStatus("Publicação enviada! Ela aparece no feed após a aprovação.","success");
  }catch(error){console.error("Comunidade Cloudinary:",error);setStatus(error?.message||"Não foi possível publicar.","error")}finally{if(button)button.disabled=false}
 }
 document.addEventListener("submit",handleSubmit,true);
