@@ -26,6 +26,18 @@ function validateLogo(file) {
   if (file.size > 10 * 1024 * 1024) throw new Error("A logo deve ter no máximo 10 MB.");
 }
 
+// Mesma regra de 18+ de conta.js (isAdult18): quem completa 18 anos hoje já é maior de idade.
+// A data é só validada aqui — não é enviada nem salva (as regras de equipes_pendentes
+// não aceitam esse campo e não há motivo para guardar a data de um terceiro).
+function isAdult18(value, reference = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const birth = new Date(year, month - 1, day);
+  if (Number.isNaN(birth.getTime()) || birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day) return false;
+  const cutoff = new Date(reference.getFullYear() - 18, reference.getMonth(), reference.getDate(), 23, 59, 59, 999);
+  return birth <= cutoff;
+}
+
 logoInput?.addEventListener("change", () => {
   try {
     const file = logoInput.files?.[0];
@@ -70,6 +82,9 @@ f?.addEventListener("submit", async e => {
   st.textContent = "Preparando equipe...";
   st.style.color = "";
   try {
+    const nascimentoResponsavel = String(document.getElementById("eqNascimentoResponsavel")?.value || "");
+    if (!nascimentoResponsavel) throw new Error("Informe a data de nascimento do responsável.");
+    if (!isAdult18(nascimentoResponsavel)) throw new Error("O responsável pela equipe precisa ter 18 anos ou mais. O Cadastro de Atletas é exclusivo para maiores de 18 anos.");
     const p = document.querySelector('input[name="eqPlano"]:checked');
     if (!p) throw new Error("Selecione um plano de visibilidade.");
     const planoId = p.value;

@@ -33,6 +33,18 @@ let user = null;
 let profile = null;
 const PENDING_ACCOUNT_KEY = "bd_pending_account_v83";
 
+// Mesma regra de 18+ de conta.js (isAdult18): quem completa 18 anos hoje já é maior de idade.
+// Impede que um usuário mude a data de nascimento no perfil para menos de 18 anos
+// depois de já ter se cadastrado.
+function isAdult18(value, reference = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const birth = new Date(year, month - 1, day);
+  if (Number.isNaN(birth.getTime()) || birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day) return false;
+  const cutoff = new Date(reference.getFullYear() - 18, reference.getMonth(), reference.getDate(), 23, 59, 59, 999);
+  return birth <= cutoff;
+}
+
 function pendingAccount(uid = "") {
   try {
     const raw = localStorage.getItem(PENDING_ACCOUNT_KEY);
@@ -340,6 +352,14 @@ async function saveProfile() {
 
   if (!["Iniciante", "Intermediário", "Avançado"].includes($("categoria").value)) {
     status("Selecione uma categoria válida antes de salvar.");
+    return;
+  }
+
+  // A data de nascimento não pode ser alterada para menos de 18 anos: o app é
+  // exclusivo para maiores de idade. Validação antes de qualquer upload/escrita.
+  const nascimentoInformado = $("birth").value;
+  if (nascimentoInformado && !isAdult18(nascimentoInformado)) {
+    status("O Cadastro de Atletas é exclusivo para pessoas com 18 anos ou mais. Verifique a data de nascimento.");
     return;
   }
 
