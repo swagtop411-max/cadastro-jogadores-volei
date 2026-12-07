@@ -5,7 +5,6 @@ const app=getApps().length?getApp():initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const GA4_PROPERTY_ID="532490731";
 const GA4_PROXY_URL="https://script.google.com/macros/s/AKfycbxFZVm1NJ910xWjkTmG1_RTWhwirD_pCHZIogWW16AN-O4UoDf_O86-cgGR7-SbiQcAbw/exec";
-const GA4_TOKEN="se9i3Pf8Vc8dI-FqXwoolJstmaEjWXD6";
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat("pt-BR").format(Number(n)||0);
 const esc=v=>{const d=document.createElement("div");d.textContent=v??"";return d.innerHTML};
@@ -15,6 +14,6 @@ function render(d){const p=$("estatisticasView")?.querySelector(".stats-panel");
 function setup(msg){const p=$("estatisticasView")?.querySelector(".stats-panel");if(!p)return;p.innerHTML=`<div class="stats-intro"><h2>📊 Google Analytics 4</h2><p>O painel está tentando buscar os dados reais do GA4.</p><div class="ga4-error"><strong>⚠️ Não foi possível carregar os dados.</strong><br>${esc(msg||"Erro desconhecido.")}<br><button class="ga4-refresh" type="button" onclick="location.reload()">🔄 Tentar novamente</button></div></div>`}
 function loading(){const p=$("estatisticasView")?.querySelector(".stats-panel");if(p)p.innerHTML=`<div class="stats-intro"><h2>📊 Google Analytics 4</h2><div class="ga4-loading">⏳ Carregando dados reais do Google Analytics...</div></div>`}
 function jsonp(url){return new Promise((resolve,reject)=>{const n="ga4cb"+Date.now()+Math.random().toString(36).slice(2),s=document.createElement("script"),tm=setTimeout(()=>{clean();reject(new Error("Tempo esgotado ao consultar o Google Analytics."))},20000);function clean(){clearTimeout(tm);delete window[n];s.remove()}window[n]=x=>{clean();resolve(x)};s.onerror=()=>{clean();reject(new Error("Falha ao conectar ao proxy do Google Apps Script."))};s.src=url+(url.includes("?")?"&":"?")+"callback="+n;document.body.appendChild(s)})}
-async function load(){if(!GA4_PROXY_URL){setup("GA4_PROXY_URL não configurada.");return}loading();try{const sep=GA4_PROXY_URL.includes("?")?"&":"?";const d=await jsonp(`${GA4_PROXY_URL}${sep}token=${encodeURIComponent(GA4_TOKEN)}`);if(!d?.ok)throw new Error(d?.error||"O proxy não retornou uma resposta válida.");render(d)}catch(e){console.error("GA4:",e);setup(e.message)}}
+async function load(){if(!GA4_PROXY_URL){setup("GA4_PROXY_URL não configurada.");return}loading();try{/* O token secreto foi removido do cliente: o proxy do Apps Script não deve mais exigir o parâmetro "token" na URL (ver relatório do item 3 para a mudança no lado do proxy). */const d=await jsonp(GA4_PROXY_URL);if(!d?.ok)throw new Error(d?.error||"O proxy não retornou uma resposta válida.");render(d)}catch(e){console.error("GA4:",e);setup(e.message)}}
 function init(){style();onAuthStateChanged(auth,u=>{if(u)load();else setup("Usuário administrativo não autenticado.")})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
