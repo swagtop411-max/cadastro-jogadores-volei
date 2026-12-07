@@ -285,6 +285,7 @@ async function purgeAccount(uid, actor = "self") {
     `config_perfis/${uid}`,
     `solicitacoes_planos/${uid}`,
     `solicitacoes_exclusao/${uid}`,
+    `solicitacoes_seguir/${uid}`,
     `bloqueios/${uid}`,
     `seguidores/${uid}`,
     `seguindo/${uid}`,
@@ -317,6 +318,14 @@ async function purgeAccount(uid, actor = "self") {
     ["handles", "uid"],
     ["reivindicacoes_perfis", "solicitanteUid"],
     ["denuncias", "reportadoPorUid"],
+    // Campeonatos e apoiadores só carregam ownerUid quando foram enviados por
+    // uma conta logada (os envios antigos eram anônimos e não têm dono
+    // identificável — esses permanecem como resíduo, ver POLITICA_MENORES.md
+    // e o relatório do item 5). Os docs com ownerUid são excluídos aqui.
+    ["campeonatos", "ownerUid"],
+    ["campeonatos_pendentes", "ownerUid"],
+    ["apoiadores", "ownerUid"],
+    ["apoiadores_pendentes", "ownerUid"],
   ];
 
   for (const [collectionName, field] of ownerQueries) {
@@ -333,12 +342,25 @@ async function purgeAccount(uid, actor = "self") {
     }
   }
 
+  // Decisão consciente: a conversa inteira é excluída, mesmo que o outro
+  // participante continue ativo. A exclusão de conta foi pedida como remoção
+  // completa dos dados do usuário; anonimizar as mensagens deixaria uma cópia
+  // parcial nas mãos do outro participante, o que contraria o pedido.
   const conversations = await queryDocs("conversas", "participants", "array-contains", uid).catch(() => null);
   for (const docSnap of conversations?.docs || []) {
     addRef(docSnap.ref);
     const messages = await docSnap.ref.collection("mensagens").get().catch(() => null);
     for (const message of messages?.docs || []) collectMedia(message.data(), assets);
   }
+
+  // Curtidas DADAS pelo usuário em posts/vídeos de terceiros: ficam em
+  // curtidas_publicacoes/{postId}/usuarios/{uid} (doc id = uid de quem
+  // curtiu, campo uid = uid de quem curtiu). Não existe coleção
+  // curtidas_perfis no app. A consulta de grupo abaixo ("usuarios", campo
+  // "uid") já alcança esses docs; este bloco deixa a intenção explícita e
+  // garante a remoção mesmo se o laço genérico mudar.
+  const likesGiven = await queryGroupDocs("usuarios", "uid", "==", uid).catch(() => null);
+  for (const docSnap of likesGiven?.docs || []) addRef(docSnap.ref);
 
   for (const field of ["uid", "viewerUid", "userUid"]) {
     const userGroup = await queryGroupDocs("usuarios", field, "==", uid).catch(() => null);
@@ -371,17 +393,25 @@ async function purgeAccount(uid, actor = "self") {
   const profileReports = await db.collection("denuncias").where("alvoId", "==", uid).get().catch(() => null);
   for (const docSnap of profileReports?.docs || []) addRef(docSnap.ref);
 
+  // Limpeza de mídia é best-effort: se o Cloudinary ou o Storage falhar
+  // (ex.: secrets do Cloudinary ausentes — cloudinaryConfig() lança
+  // failed-precondition), a falha é registrada e a exclusão da conta
+  // CONTINUA. Antes, essa falha abortava o purge inteiro e deixava a conta
+  // presa com uma solicitação pendente. Mídias órfãs podem ser limpas depois.
+  let mediaWarning = null;
   try {
     await deleteCloudinaryAssets(assets);
   } catch (error) {
-    logger.error("Falha ao excluir mídia do Cloudinary", { uid, actor, error: error?.message });
-    throw new HttpsError("internal", "Não foi possível remover todas as mídias com segurança. Tente novamente mais tarde.");
+    mediaWarning = "cloudinary";
+    logger.warn("Falha ao excluir mídia do Cloudinary (exclusão da conta continua)", { uid, actor, error: error?.message });
   }
 
   try {
     for (const ref of refs.values()) await safeRecursiveDelete(ref);
     await storage.bucket().deleteFiles({ prefix: `usuarios/${uid}/` }).catch((error) => {
-      if (error?.code !== 404) throw error;
+      if (error?.code === 404) return;
+      mediaWarning = mediaWarning ? `${mediaWarning}+storage` : "storage";
+      logger.warn("Falha ao excluir arquivos do Storage (exclusão da conta continua)", { uid, actor, error: error?.message });
     });
     await auth.deleteUser(uid);
     logger.info("Conta excluída", {
@@ -390,6 +420,8 @@ async function purgeAccount(uid, actor = "self") {
       deletedRefs: refs.size,
       images: assets.image.size,
       videos: assets.video.size,
+      mediaCleanup: mediaWarning ? "parcial" : "ok",
+      mediaWarning,
     });
     return {
       ok: true,
@@ -397,6 +429,8 @@ async function purgeAccount(uid, actor = "self") {
       deletedRefs: refs.size,
       deletedImages: assets.image.size,
       deletedVideos: assets.video.size,
+      mediaCleanup: mediaWarning ? "parcial" : "ok",
+      mediaWarning,
     };
   } catch (error) {
     logger.error("Falha na exclusão da conta", { uid, actor, error: error?.message });

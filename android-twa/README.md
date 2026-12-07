@@ -5,12 +5,12 @@ Wrapper Android oficial em Trusted Web Activity (TWA) para `https://cadastrodeat
 ## Identidade inicial
 
 - Application ID: `br.com.cadastrodeatletas.app`
-- Version code: `3`
-- Version name: `1.0.2`
+- Version code: `5`
+- Version name: `1.0.4`
 - Min SDK: 23
 - Compile SDK: 36
 - Target SDK: 36
-- Android Browser Helper: 2.7.2
+- Android Browser Helper: 2.7.3
 - JDK: 17
 - Android Gradle Plugin: 9.3.0
 - Gradle: 9.5.0
