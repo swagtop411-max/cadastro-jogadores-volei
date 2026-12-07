@@ -1,13 +1,12 @@
 await import("./firebase-app-check-v11.js?v=20260909-46");
-import "./site-v5.js?v=20260909-46";
 import {getApp,getApps,initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import {addDoc,collection,deleteDoc,doc,getCountFromServer,getDoc,getDocs,getFirestore,limit,orderBy,query,setDoc,startAfter,Timestamp,where} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import {createNotification,renderStoriesBar,initSocialNetwork} from "./social-network.js?v=20260909-46";
 import {feedImageUrl,thumbImageUrl} from "./media-utils.js?v=20260909-46";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id),esc=v=>{const d=document.createElement("div");d.textContent=v??"";return d.innerHTML};
 const ms=v=>v?.toMillis?.()??(v?.seconds?Number(v.seconds)*1000:new Date(v||0).getTime()||0),date=v=>ms(v)?new Date(ms(v)).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 const fallback="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="#dfe9ef"/><text x="80" y="100" text-anchor="middle" font-size="58">🏐</text></svg>');

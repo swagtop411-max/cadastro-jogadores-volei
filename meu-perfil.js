@@ -20,17 +20,11 @@ import {
   writeBatch
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import { uploadCloudinary } from "./cloudinary-upload.js?v=20260909-46";
+import { pontosColocacao } from "./pontos-ranking.js?v=20260909-46";
 
-const cfg = {
-  apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-  authDomain: "jogadores-de-volei.firebaseapp.com",
-  projectId: "jogadores-de-volei",
-  storageBucket: "jogadores-de-volei.firebasestorage.app",
-  messagingSenderId: "48728914064",
-  appId: "1:48728914064:web:1dd7aeb705319886f74015"
-};
+import { firebaseConfig } from "./firebase-config.js";
 
-const app = getApps().length ? getApp() : initializeApp(cfg);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 document.documentElement.dataset.canonicalProfileSave = "1";
@@ -178,21 +172,6 @@ function profileHandle(nome, uid) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 28) || "atleta";
   return `${base}-${String(uid || "").slice(0, 6).toLowerCase()}`;
-}
-
-function pontosColocacao(value) {
-  const text = String(value || "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  if (/(^|\s)(1[ºo°]?|primeiro|campeao)/.test(text)) return 100;
-  if (/(^|\s)(2[ºo°]?|segundo)/.test(text)) return 80;
-  if (/(^|\s)(3[ºo°]?|terceiro)/.test(text)) return 65;
-  if (/(^|\s)(4[ºo°]?|quarto)/.test(text)) return 55;
-  if (/(^|\s)[5-8][ºo°]?/.test(text)) return 40;
-  if (/(^|\s)(9|10|11|12|13|14|15|16)[ºo°]?/.test(text)) return 25;
-  return 10;
 }
 
 function colocacoesOptions(selected = "") {

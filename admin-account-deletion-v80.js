@@ -4,9 +4,9 @@ import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0
 import{collection,deleteDoc,doc,getDoc,getDocs,getFirestore,onSnapshot,query,serverTimestamp,setDoc,where}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
+import { firebaseConfig } from "./firebase-config.js";
 const ADMIN_EMAIL="swagtop411@gmail.com";
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"southamerica-east1");
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"southamerica-east1");
 const adminDeleteAccount=httpsCallable(functions,"adminDeleteAccount");
 const esc=value=>{const el=document.createElement("div");el.textContent=value==null?"":String(value);return el.innerHTML};
 const text=value=>String(value??"").trim();

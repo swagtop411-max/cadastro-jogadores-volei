@@ -13,16 +13,9 @@ import {
 import { uploadCloudinary } from "./cloudinary-upload.js?v=20260909-46";
 import { feedImageUrl } from "./media-utils.js?v=20260909-46";
 
-const cfg = {
-  apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-  authDomain: "jogadores-de-volei.firebaseapp.com",
-  projectId: "jogadores-de-volei",
-  storageBucket: "jogadores-de-volei.firebasestorage.app",
-  messagingSenderId: "48728914064",
-  appId: "1:48728914064:web:1dd7aeb705319886f74015"
-};
+import { firebaseConfig } from "./firebase-config.js";
 
-const app = getApps().length ? getApp() : initializeApp(cfg);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = value => {

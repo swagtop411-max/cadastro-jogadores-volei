@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Solicite a exclusão da sua conta e dos dados associados no Cadastro de Atletas.">
 <title>Excluir conta | Cadastro de Atletas</title>
-<link rel="stylesheet" href="site-theme.css?v=20260916-55">
+
 <style>
 :root{color-scheme:dark}.delete-page{min-height:100vh;background:#031424;color:#eef7fb;padding:32px 14px 60px;box-sizing:border-box;font-family:Montserrat,Arial,sans-serif}.delete-shell{width:min(760px,100%);margin:0 auto}.delete-back{display:inline-flex;align-items:center;min-height:42px;margin-bottom:16px;padding:0 13px;border:1px solid #17536f;border-radius:11px;color:#bcefff;text-decoration:none;font-size:11px;font-weight:900}.delete-card{padding:clamp(20px,5vw,36px);border:1px solid #15516d;border-radius:24px;background:linear-gradient(145deg,#08243a,#061b2d);box-shadow:0 20px 60px rgba(0,0,0,.25)}.delete-kicker{display:block;color:#18c7f1;font-size:10px;font-weight:900;letter-spacing:1.6px}.delete-card h1{margin:8px 0 12px;color:#fff;font-size:clamp(30px,8vw,46px);line-height:1}.delete-card p,.delete-card li{color:#b8cad6;font-size:13px;line-height:1.65}.delete-card h2{margin:26px 0 8px;color:#fff;font-size:18px}.delete-list{padding-left:20px}.delete-form{display:grid;gap:10px;margin-top:20px;padding:18px;border:1px solid #174e68;border-radius:17px;background:#041a2a}.delete-form label{color:#d9edf6;font-size:10px;font-weight:900;letter-spacing:.7px}.delete-form input[type=email]{width:100%;min-height:48px;padding:0 13px;box-sizing:border-box;border:1px solid #25627e;border-radius:12px;background:#031523;color:#fff;font-size:14px;outline:none}.delete-form input[type=email]:focus{border-color:#18c7f1;box-shadow:0 0 0 3px rgba(24,199,241,.12)}.delete-check{display:flex;gap:9px;align-items:flex-start;margin-top:4px;color:#c6d7e0;font-size:11px;line-height:1.45}.delete-check input{width:18px;height:18px;margin:0;flex:0 0 auto}.delete-action{min-height:52px;border:0;border-radius:14px;background:#f4c84d;color:#102333;font-weight:900;font-size:12px;cursor:pointer}.delete-action:disabled{opacity:.45;cursor:not-allowed}.delete-secondary{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid #205b77;border-radius:13px;color:#c8eff9;text-decoration:none;font-size:10px;font-weight:900}.delete-status{min-height:20px;color:#7ed9ef;font-size:11px;line-height:1.45}.delete-note{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.delete-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.delete-links a{color:#82ddf2;font-size:10px;font-weight:800}.delete-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#8ca7b6;overflow-wrap:anywhere}@media(max-width:520px){.delete-page{padding:20px 10px 42px}.delete-card{border-radius:19px}.delete-form{padding:14px}}
 </style>
 
 <script src="theme-boot-v65.js?v=20260924-80"></script>
-<link id="siteThemeV5Runtime" rel="stylesheet" href="site-theme.css?v=20260924-65">
+
 <link id="siteThemeV8Runtime" rel="stylesheet" href="site-v8.css?v=20260924-65">
 <link id="betaMobileV21Css" rel="stylesheet" href="/beta-mobile-v21.css?v=20260924-79">
 <link id="betaMobilePagesV21Css" rel="stylesheet" href="/beta-mobile-pages-v21.css?v=20260924-79">
@@ -47,8 +47,8 @@ import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0
 import{doc,getFirestore,serverTimestamp,setDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"southamerica-east1");
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"southamerica-east1");
 const deleteMyAccount=httpsCallable(functions,"deleteMyAccount");
 const email=document.getElementById("deleteEmail"),confirmBox=document.getElementById("deleteConfirm"),button=document.getElementById("deleteRequest"),status=document.getElementById("deleteStatus");
 let signedUser=null,busy=false;

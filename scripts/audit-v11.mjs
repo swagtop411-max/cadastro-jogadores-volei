@@ -19,7 +19,7 @@ function forbidText(p,text,label=text){if(!exists(p))return fail(`${p} ausente`)
  'firestore.rules','storage.rules','cloudinary-upload.js?v=20260909-46','firebase-app-check-v11.js?v=20260909-46','auth-audit-v11.js',
  'admin-data-migration-v11.js?v=20260909-46','admin-commerce-v11.js?v=20260909-46','meu-perfil.js','cadastro-direto.js','cadastro-equipe.js',
  'campeonatos-public.js','campeonatos-admin.js','comunidade.js','home-social.js','social-network.js?v=20260909-46','social-v6.js',
- 'admin.js','owner-core-5e8a7c2d.js','controle-privado-91b73f.html','p4x7m9q2.html','z8k3v6n1.html','admin-control-center-v10.js?v=20260909-46','ranking.js','public.js','manifest.webmanifest','site-v8.js','site-v5.js?v=20260909-46','site-v7-autoload.js',
+ 'admin.js','owner-core-5e8a7c2d.js','controle-privado-91b73f.html','p4x7m9q2.html','z8k3v6n1.html','admin-control-center-v10.js?v=20260909-46','ranking.js','public.js','manifest.webmanifest','site-v8.js','site-v5.js?v=20260909-46',
  'profile-autosync-v13.js','admin-profile-browser-v13.js?v=20260909-46'
 ].forEach(requireFile);
 
@@ -40,7 +40,6 @@ requireText('firebase-app-check-init-v60.js','isTokenAutoRefreshEnabled:true','r
 requireText('firebase-app-check-init-v60.js','6LcP2aUtAAAAAJL53RXsdE6UaoemgTexo5eoTmzR','site key pública configurada');
 forbidText('firebase-app-check-init-v60.js','ReCaptchaV3Provider','provedor V3 antigo');
 requireText('site-v5.js?v=20260909-46','firebase-app-check-v11.js?v=20260909-46','shell aguarda App Check');
-requireText('site-v7-autoload.js','await APP_CHECK_BOOT','autoload aguarda App Check');
 requireText('p4x7m9q2.html','firebase-app-check-v11.js?v=20260909-46','novo gateway privado inicializa App Check antes do acesso ADM');
 
 forbidText('meu-perfil.js','firebase-storage','Firebase Storage legado no editor');
@@ -115,7 +114,6 @@ requireText('meu-perfil.js','await setDoc(perfilRef, perfilPublico)','perfil con
 requireText('public.js','profiles=[...profileMap.values()].filter(a=>a.nome&&normal(a.status)!=="inativo")','diretório inclui perfil básico sem cidade');
 requireText('admin-profile-browser-v13.js?v=20260909-46','CRIAR E ABRIR PERFIL','ADM pode criar e abrir perfil ausente');
 requireText('admin-profile-browser-v13.js?v=20260909-46','ABRIR PERFIL','ADM pode abrir perfil existente');
-requireText('site-v7-autoload.js','admin-profile-browser-v13.js?v=20260909-46','browser de perfil V13 carregado no ADM');
 
 requireText('owner-core-5e8a7c2d.js','cadastro-atleta-v11','aprovação segura de atleta na fonte privada');
 requireText('owner-core-5e8a7c2d.js','cadastro-equipe-v11','aprovação segura de equipe na fonte privada');

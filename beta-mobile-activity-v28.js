@@ -4,10 +4,10 @@ import {collection,getFirestore,limit,onSnapshot,query,where} from "https://www.
 
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const ACTIVE=localStorage.getItem('bd_public_beta_v19')==='1'||new URLSearchParams(location.search).get('beta')==='1';
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
+import { firebaseConfig } from "./firebase-config.js";
 
 if(ACTIVE){
- const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+ const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
  let currentUser=null,unsubUnread=null,lastUnread=0;
  const bellSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
 

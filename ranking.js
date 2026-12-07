@@ -1,17 +1,11 @@
 await import("./firebase-app-check-v11.js?v=20260909-46");
 import "./site-v5.js?v=20260909-46";
+import { pontosColocacao } from "./pontos-ranking.js?v=20260909-46";
 import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { collection, getDocs, getFirestore, limit, query } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const cfg = {
-  apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-  authDomain: "jogadores-de-volei.firebaseapp.com",
-  projectId: "jogadores-de-volei",
-  storageBucket: "jogadores-de-volei.firebasestorage.app",
-  messagingSenderId: "48728914064",
-  appId: "1:48728914064:web:1dd7aeb705319886f74015"
-};
-const app = getApps().length ? getApp() : initializeApp(cfg);
+import { firebaseConfig } from "./firebase-config.js";
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = value => {
@@ -35,17 +29,6 @@ function dedupeHistory(history) {
     return true;
   });
 }
-function points(value) {
-  const s = norm(value);
-  if (/^(1|1º|1o|1°|primeiro|campeao|campeão)(\s|$)/.test(s)) return 100;
-  if (/^(2|2º|2o|2°|segundo)(\s|$)/.test(s)) return 80;
-  if (/^(3|3º|3o|3°|terceiro)(\s|$)/.test(s)) return 65;
-  if (/^(4|4º|4o|4°|quarto)(\s|$)/.test(s)) return 55;
-  if (/^(5|6|7|8)(º|o|°)?(\s|$)/.test(s)) return 40;
-  if (/^(9|10|11|12|13|14|15|16|17|18|19|20)(º|o|°)?(\s|$)/.test(s)) return 25;
-  return s ? 10 : 0;
-}
-
 let athletes = [];
 let filters = { year: "", category: "", modality: "" };
 let loadPromise = null;
@@ -96,7 +79,7 @@ function rankingRows() {
       if (typeof history !== "object" || !history) continue;
       const year = String(history.ano || (history.data ? String(history.data).slice(0, 4) : ""));
       if (filters.year && year !== filters.year) continue;
-      const score = points(history.colocacao || history.resultado);
+      const score = pontosColocacao(history.colocacao || history.resultado);
       if (score) {
         total += score;
         appearances += 1;

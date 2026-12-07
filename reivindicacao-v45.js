@@ -3,16 +3,9 @@ import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebase
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import { collection, doc, getDoc, getDocs, getFirestore, limit, query, serverTimestamp, setDoc, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const config = {
-  apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-  authDomain: "jogadores-de-volei.firebaseapp.com",
-  projectId: "jogadores-de-volei",
-  storageBucket: "jogadores-de-volei.firebasestorage.app",
-  messagingSenderId: "48728914064",
-  appId: "1:48728914064:web:1dd7aeb705319886f74015"
-};
+import { firebaseConfig } from "./firebase-config.js";
 
-const app = getApps().length ? getApp() : initializeApp(config);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const params = new URLSearchParams(location.search);

@@ -5,14 +5,7 @@ import appCheckReady from "./firebase-app-check-v11.js?v=20260909-47";
 
 const CLOUDINARY_CLOUD_NAME = "hmputmfr";
 const WORKER_API = "https://cadastro-atletas-api.swagtop411.workers.dev";
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-  authDomain: "jogadores-de-volei.firebaseapp.com",
-  projectId: "jogadores-de-volei",
-  storageBucket: "jogadores-de-volei.firebasestorage.app",
-  messagingSenderId: "48728914064",
-  appId: "1:48728914064:web:1dd7aeb705319886f74015",
-};
+import { firebaseConfig } from "./firebase-config.js";
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
@@ -25,7 +18,7 @@ export const CLOUDINARY_CONFIG = Object.freeze({
 });
 
 function firebaseApp() {
-  return getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+  return getApps().length ? getApp() : initializeApp(firebaseConfig);
 }
 
 async function currentUserReady(timeoutMs = 10000) {

@@ -1,6 +1,7 @@
 import {getApp,getApps,initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import {doc,getDoc,getFirestore,serverTimestamp,updateDoc} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
 const LEGAL_VERSION="2026-09-09";
 const PAGE=location.pathname.split("/").pop()||"index.html";
@@ -12,8 +13,7 @@ window.BD_LEGAL_VERSION=LEGAL_VERSION;
 if(!SOCIAL_PAGES.has(PAGE)||PUBLIC_LEGAL_PAGES.has(PAGE)){
   window.__BD_LEGAL_CONSENT_READY__=true;
 }else{
-  const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-  const app=getApps().length?getApp():initializeApp(cfg);
+  const app=getApps().length?getApp():initializeApp(firebaseConfig);
   const auth=getAuth(app),db=getFirestore(app);
   let currentUser=null,busy=false,serial=0;
 

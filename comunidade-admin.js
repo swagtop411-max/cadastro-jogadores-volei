@@ -3,8 +3,8 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,deleteDoc,deleteField,doc,getDoc,getDocs,getFirestore,limit,onSnapshot,query,serverTimestamp,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import{deleteObject,getStorage,ref as storageRef}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 const list=document.getElementById("comunidadeAdminLista"),status=document.getElementById("comunidadeAdminStatus"),badge=document.getElementById("comunidadePendentesBadge");
 const refs={post:collection(db,"publicacoes"),video:collection(db,"videos"),story:collection(db,"stories"),comment:collection(db,"comentarios_publicacoes")};let items=[],privacyWatchersStarted=false,showPendingOnly=false;
 const filterButton=document.createElement("button");filterButton.type="button";filterButton.className="community-approve-button";filterButton.textContent="✓ SOMENTE PENDENTES";filterButton.style.marginBottom="12px";filterButton.onclick=()=>{showPendingOnly=!showPendingOnly;filterButton.textContent=showPendingOnly?"✓ MOSTRAR TODOS":"✓ SOMENTE PENDENTES";render()};list?.parentNode?.insertBefore(filterButton,list);

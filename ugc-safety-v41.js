@@ -1,12 +1,12 @@
 import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{addDoc,collection,deleteDoc,doc,getDocs,getFirestore,serverTimestamp,setDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
 const PAGE=location.pathname.split("/").pop()||"index.html";
 const SOCIAL_PAGES=new Set(["index.html","perfil-social.html","comunidade.html","explorar.html","reels.html","salvos.html","hashtags.html","meu-perfil.html"]);
 if(SOCIAL_PAGES.has(PAGE)){
- const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
- const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+ const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
  const MODAL_ID="ugcSafetyV41Modal";
  let currentUser=auth.currentUser;
  let context=null;

@@ -21,7 +21,7 @@
 // assim ela pode ser trocada sem novo deploy e sem vazar em histórico de git.
 import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import{getFirestore,doc,getDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015",measurementId:"G-K033D1K41Y"};
+import { firebaseConfig } from "./firebase-config.js";
 const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app);
 let promessaCache=null;
 async function lerChave(){try{const snap=await getDoc(doc(db,"config","pagamento"));if(!snap.exists())return null;const v=snap.data()?.pixChave;return typeof v==="string"&&v.trim()?v.trim():null}catch(e){console.warn("getPixChave: não foi possível ler config/pagamento",e);return null}}

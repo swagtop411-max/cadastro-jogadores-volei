@@ -4,18 +4,11 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { collection, doc, getDoc, getDocs, getFirestore, limit, query, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import { storyImageUrl } from "./media-utils.js?v=20260909-46";
 import { openStoryViewer } from "./social-network.js?v=20260909-46";
+import { firebaseConfig } from "./firebase-config.js";
 
 const PAGE = location.pathname.split("/").pop() || "";
 if (PAGE === "perfil-social.html") {
-  const cfg = {
-    apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-    authDomain: "jogadores-de-volei.firebaseapp.com",
-    projectId: "jogadores-de-volei",
-    storageBucket: "jogadores-de-volei.firebasestorage.app",
-    messagingSenderId: "48728914064",
-    appId: "1:48728914064:web:1dd7aeb705319886f74015"
-  };
-  const app = getApps().length ? getApp() : initializeApp(cfg);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
   const uid = new URLSearchParams(location.search).get("uid") || "";
@@ -162,7 +155,6 @@ if (PAGE === "perfil-social.html") {
   function ensureHighlightsShell() {
     let shell = document.getElementById("profileHighlightsV45");
     if (shell) return shell;
-    document.getElementById("profileHighlightsV37")?.remove();
     const existing = findExistingHighlightsHost();
     shell = document.createElement(existing ? "div" : "section");
     shell.id = "profileHighlightsV45";

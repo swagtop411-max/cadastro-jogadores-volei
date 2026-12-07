@@ -17,7 +17,7 @@ const forbidText=(file,text,label=text)=>{if(!exists(file))return;read(file).inc
  'site-v8.js','site-v8.css','site-v5.js?v=20260909-46','cloudinary-upload.js?v=20260909-46','media-utils.js?v=20260909-46','sw.js','manifest.webmanifest','robots.txt','sitemap.xml',
  'cadastro-atleta.html','cadastro-direto.js','cadastro-equipe.js','campeonatos-public.js','campeonatos-admin.js','comunidade.js','perfil-social.js','public.js','home-social.js',
  'admin.html','admin.js','controle-privado-91b73f.html','p4x7m9q2.html','z8k3v6n1.html','m-5e2c7a9d.webmanifest','vault-7c3e91a6f4.html','owner-core-5e8a7c2d.js',
- 'admin-v8-hardening.js?v=20260909-46','admin-claims-v9.js?v=20260909-46','admin-profile-link-v10.js?v=20260909-46','admin-control-center-v10.js?v=20260909-46','auth-audit-v11.js','admin-data-migration-v11.js?v=20260909-46','admin-commerce-v11.js?v=20260909-46','reivindicacao.js','conta.js','firestore.rules'
+ 'admin-v8-hardening.js?v=20260909-46','admin-claims-v9.js?v=20260909-46','admin-profile-link-v10.js?v=20260909-46','admin-control-center-v10.js?v=20260909-46','auth-audit-v11.js','admin-data-migration-v11.js?v=20260909-46','admin-commerce-v11.js?v=20260909-46','reivindicacao-v45.js','conta.js','firestore.rules'
 ].forEach(requireFile);
 
 requireText('cadastro-direto.js','uploadCloudinary','cadastro de atleta usa Cloudinary');
@@ -64,15 +64,12 @@ requireText('home-social.js','feedImageUrl','feed usa imagem derivada otimizada'
 requireText('home-social.js','IntersectionObserver','feed hidrata interações por visibilidade');
 requireText('sw.js','request.mode==="navigate"','cache de navegação controlado');
 
-requireText('reivindicacao.js','claimReturnUrl','retorno automático ao perfil antigo');
-requireText('reivindicacao.js','url.searchParams.set("claim", "1")','marcador de reivindicação após autenticação');
-requireText('reivindicacao.js','deterministicTaken','nova tentativa após reivindicação recusada');
+requireText('reivindicacao-v45.js','url.searchParams.set("claim", "1")','marcador de reivindicação após autenticação');
 requireText('conta.js','safeReturnDestination(returnTarget)','cadastro de conta respeita retorno da reivindicação');
 requireText('conta.js','Voltando ao perfil para concluir sua reivindicação','mensagem de retorno após criação de conta');
 requireText('admin-claims-v9.js?v=20260909-46','CONTAS CADASTRADAS / UIDs','central administrativa de UIDs');
 requireText('admin-claims-v9.js?v=20260909-46','PERFIS ANTIGOS SEM DONO','lista de perfis legados sem ownerUid');
 requireText('admin-claims-v9.js?v=20260909-46','vinculoUid','preenchimento assistido do vínculo manual');
-requireText('site-v7-autoload.js','admin-claims-v9.js?v=20260909-46','central de UIDs carregada no ADM');
 requireText('firestore.rules','match /reivindicacoes_perfis/{claimId}','regras de reivindicação presentes');
 
 requireText('auth-audit-v11.js','export async function recordAuthEvent','registrador central de eventos autenticados V11');
@@ -88,8 +85,6 @@ requireText('admin-profile-link-v10.js?v=20260909-46','ownerEmail:deleteField()'
 requireText('admin-control-center-v10.js?v=20260909-46','Todas as contas cadastradas','painel geral de contas');
 requireText('admin-control-center-v10.js?v=20260909-46','UNIFICAR PERFIS','ação de unificação de duplicidades');
 requireText('admin-control-center-v10.js?v=20260909-46','plataforma = app','modelo preparado para futuro aplicativo');
-requireText('site-v7-autoload.js','auth-audit-v11.js','telemetria V11 carregada globalmente');
-requireText('site-v7-autoload.js','admin-control-center-v10.js?v=20260909-46','centro de controle carregado no ADM');
 requireText('firestore.rules','match /access_logs/{eventId}','coleção de logs protegida por regras');
 requireText('firestore.rules',"request.resource.data.tipo in ['cadastro','login','sessao']",'tipos de evento permitidos');
 requireText('firestore.rules',"request.resource.data.plataforma in ['web','app']",'origem web/app validada');

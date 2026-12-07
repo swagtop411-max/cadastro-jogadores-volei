@@ -2,8 +2,8 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,deleteDoc,doc,getFirestore,onSnapshot,serverTimestamp,updateDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const esc=value=>{const el=document.createElement("div");el.textContent=value==null?"":String(value);return el.innerHTML};
 const ms=value=>value?.toMillis?.()??(value?.seconds?Number(value.seconds)*1000:new Date(value||0).getTime()||0);
 const fmt=value=>ms(value)?new Date(ms(value)).toLocaleString("pt-BR"):"Data indisponível";
