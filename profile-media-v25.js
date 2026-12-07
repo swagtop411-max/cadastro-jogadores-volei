@@ -2,12 +2,12 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,deleteDoc,doc,getDocs,getFirestore,limit,query,updateDoc,where}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import{inspectImageUrl,sourceImageUrl,thumbImageUrl}from"./media-utils.js?v=20260909-46";
+import { firebaseConfig } from "./firebase-config.js";
 
 const PAGE=location.pathname.split("/").pop()||"index.html";
 if(PAGE==="perfil-social.html"){
  const uid=new URLSearchParams(location.search).get("uid")||"";
- const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
- const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+ const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
  const STYLE_ID="profileMediaV25Styles",MODAL_ID="profileMediaV25Modal";
  let currentUser=null,posts=[],postMap=new Map(),observer=null,activePost=null,activeIndex=0,touchStartX=0,scheduled=false;
  const esc=value=>{const d=document.createElement("div");d.textContent=value??"";return d.innerHTML};

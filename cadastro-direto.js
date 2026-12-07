@@ -5,7 +5,7 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.
 import {uploadCloudinary} from "./cloudinary-upload.js?v=20260909-46";
 import {getPixChave} from "./pagamento-config.js";
 
-const firebaseConfig={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015",measurementId:"G-K033D1K41Y"};
+import { firebaseConfig } from "./firebase-config.js";
 const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 const DATA_TIMEOUT_MS=25000,DRAFT_KEY="bd_atletas_draft_v8",DRAFT_VERSION=1;
 const withTimeout=(promise,ms=DATA_TIMEOUT_MS)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error("O banco demorou para responder. Seus dados continuam salvos neste aparelho. Tente novamente."),{code:"deadline-exceeded"})),ms))]);

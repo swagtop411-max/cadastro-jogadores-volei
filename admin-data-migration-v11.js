@@ -3,8 +3,8 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,deleteField,doc,getDocs,getFirestore,limit,query,serverTimestamp,where,writeBatch}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const ADMIN_EMAIL="swagtop411@gmail.com",app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+import { firebaseConfig } from "./firebase-config.js";
+const ADMIN_EMAIL="swagtop411@gmail.com",app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const slug=v=>String(v||"atleta").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,28)||"atleta";
 const handleOf=(p,id)=>String(p?.handle||`${slug(p?.nome)}-${String(id||"").slice(0,6).toLowerCase()}`).slice(0,40);
 const sensitiveAthlete=["nascimento","contato","ownerEmail","ownerDisplayName","valorPlano","planoStatus","pagamentoConfirmado"];

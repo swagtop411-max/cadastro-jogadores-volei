@@ -1,11 +1,11 @@
 import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,getDocs,getFirestore,limit,query}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
 const PAGE=(location.pathname.split("/").pop()||"index.html");
 if(PAGE==="index.html"){
- const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
- const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+ const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
  const ROOT_ID="feedExperienceV16",STYLE_ID="feedExperienceV16Styles";
  let currentUser=null,following=new Set(),mode=sessionStorage.getItem("bd-feed-mode-v16")||"foryou",kind=sessionStorage.getItem("bd-feed-kind-v16")||"all",observer=null,scheduled=false;
 

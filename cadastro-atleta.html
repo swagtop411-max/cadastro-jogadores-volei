@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Cadastro de atletas - Banco de Dados de Atletas">
 <title>Cadastro de Atleta | Banco de Dados</title>
-<link rel="stylesheet" href="estilo.css?v=20260901-1">
+
 <link rel="stylesheet" href="cadastro-atleta.css?v=20260901-8">
 <style>
 body{min-height:100vh}.cadastro-page{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:32px 18px 60px}.cadastro-modal{position:relative;max-height:none;overflow:visible;width:min(960px,100%)}.cadastro-home{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;color:#087da3;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:1px}.cadastro-home:hover{text-decoration:underline}.cadastro-legal{margin:10px 0 0;font-size:10px;line-height:1.5}.cadastro-legal a{color:#087da3;text-decoration:none}.cadastro-legal a:hover{text-decoration:underline}.cadastro-draft-note{margin:8px 0 0;color:#5d7283;font-size:10px;line-height:1.45}.cadastro-draft-note strong{color:#087da3}.instagram-help{display:flex;align-items:center;gap:6px}.instagram-help:before{content:'◎';color:#c13f8f;font-weight:900}.cadastro-photo-note{display:block;margin-top:7px;color:#5f7484;font-size:10px}.cadastro-photo-preview{max-width:280px;max-height:280px;object-fit:contain}
@@ -13,7 +13,7 @@ body{min-height:100vh}.cadastro-page{min-height:100vh;display:flex;align-items:f
 <script>window.addEventListener("error",function(e){var m=document.getElementById("cadStatusMsg");if(m&&e.message){m.textContent="Erro ao carregar o cadastro: "+e.message;m.className="cadastro-status erro"}});window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("cadStatusMsg");if(m){m.textContent="Erro no cadastro: "+(e.reason?.message||"verifique a conexão");m.className="cadastro-status erro"}});</script>
 
 <script src="theme-boot-v65.js?v=20260924-79"></script>
-<link id="siteThemeV5Runtime" rel="stylesheet" href="site-theme.css?v=20260924-65">
+
 <link id="siteThemeV8Runtime" rel="stylesheet" href="site-v8.css?v=20260924-65">
 <link id="betaMobileV21Css" rel="stylesheet" href="/beta-mobile-v21.css?v=20260924-79">
 <link id="betaMobilePagesV21Css" rel="stylesheet" href="/beta-mobile-pages-v21.css?v=20260924-79">
@@ -23,7 +23,7 @@ body{min-height:100vh}.cadastro-page{min-height:100vh;display:flex;align-items:f
 <script defer src="app-motion-v65.js?v=20260924-79"></script>
 </head>
 <body class="site-v5 site-v8">
-<main class="cadastro-page">
+<header class="header"><button class="site-menu-trigger" id="siteMenuTrigger" type="button" aria-controls="siteMenuDrawer" aria-expanded="false">☰<span>MENU</span></button><a class="header-brand" href="index.html"><div><strong>BANCO DE DADOS DE ATLETAS</strong><span>VÔLEI DE PRAIA</span></div></a></header><main class="cadastro-page">
 <div class="cadastro-modal">
 <a class="cadastro-home" href="index.html">← VOLTAR AO BANCO DE ATLETAS</a>
 <div class="cadastro-modal-head"><div><span class="cadastro-modal-kicker">BANCO DE DADOS DE ATLETAS</span><h2>QUERO ME CADASTRAR</h2><p>Crie seu perfil esportivo. Seus dados ficam salvos como rascunho neste aparelho enquanto você preenche o formulário.</p><p class="cadastro-draft-note">💾 <strong>Rascunho automático:</strong> se a internet cair ou você recarregar a página, seus dados digitados serão restaurados. Por segurança, somente a foto precisa ser selecionada novamente.</p></div></div>
@@ -56,7 +56,7 @@ body{min-height:100vh}.cadastro-page{min-height:100vh;display:flex;align-items:f
 </form>
 </div>
 </main>
-<script type="module" src="analytics.js?v=20260904-2"></script>
+<script type="module" src="site-v5.js?v=20260924-78"></script><script type="module" src="analytics.js?v=20260904-2"></script>
 <script type="module" src="cadastro-direto.js?v=20260904-2"></script>
 </body>
 </html>

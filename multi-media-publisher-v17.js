@@ -2,11 +2,11 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{addDoc,collection,doc,getDoc,getFirestore,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import{uploadCloudinary}from"./cloudinary-upload.js?v=20260909-46";
+import { firebaseConfig } from "./firebase-config.js";
 
 const PAGE=location.pathname.split("/").pop()||"index.html";
 if(PAGE==="comunidade.html"){
- const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
- const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+ const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
  const MAX_FILES=10,MAX_EACH=25*1024*1024,MAX_TOTAL=100*1024*1024,ALLOWED=new Set(["image/jpeg","image/png","image/webp"]),STYLE_ID="multiPublisherV17Styles";
  let previewUrls=[];
  const $=id=>document.getElementById(id),text=v=>String(v??"").trim();

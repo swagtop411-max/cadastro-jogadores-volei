@@ -3,8 +3,8 @@ import{getApp,getApps,initializeApp}from"https://www.gstatic.com/firebasejs/12.1
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import{collection,deleteDoc,doc,getDoc,getDocs,getFirestore,serverTimestamp,setDoc}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const ADMIN_EMAIL="swagtop411@gmail.com",app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+import { firebaseConfig } from "./firebase-config.js";
+const ADMIN_EMAIL="swagtop411@gmail.com",app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const esc=v=>{const d=document.createElement("div");d.textContent=v==null?"":String(v);return d.innerHTML},txt=v=>String(v??"").trim();
 const PLANS={gratuito:{nome:"Gratuito",valor:0},bronze:{nome:"Bronze",valor:9.9},prata:{nome:"Prata",valor:19.9},ouro:{nome:"Ouro",valor:34.9},premium:{nome:"Premium",valor:49.9}};
 function admin(){return txt(auth.currentUser?.email).toLowerCase()===ADMIN_EMAIL}

@@ -5,7 +5,7 @@ import{addDoc,collection,deleteDoc,doc,getCountFromServer,getDoc,getDocs,getFire
 import{uploadCloudinary}from"./cloudinary-upload.js?v=20260909-46";
 import{feedImageUrl,thumbImageUrl}from"./media-utils.js?v=20260909-46";
 
-const firebaseConfig={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
+import { firebaseConfig } from "./firebase-config.js";
 const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),$=id=>document.getElementById(id),publishForm=$("publishForm"),feed=$("communityFeed"),feedStatus=$("feedStatus"),publishStatus=$("publishStatus"),photoInput=$("postPhoto"),photoPreview=$("photoPreview"),postText=$("postText"),postCounter=$("postCounter");
 let currentUser=null,items=[],liked=new Set();const profiles=new Map(),counts=new Map(),fallback="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="#dfe9ef"/><text x="80" y="100" text-anchor="middle" font-size="58">🏐</text></svg>');
 const esc=v=>{const d=document.createElement("div");d.textContent=v==null?"":String(v);return d.innerHTML},text=v=>v==null?"":String(v).trim(),millis=v=>v?.toMillis?.()??(v?.seconds?Number(v.seconds)*1000:Date.parse(v)||0),formatDate=v=>millis(v)?new Intl.DateTimeFormat("pt-BR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(millis(v))):"Agora";

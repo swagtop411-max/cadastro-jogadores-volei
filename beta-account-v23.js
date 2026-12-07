@@ -7,8 +7,8 @@ const twa=/^android-app:\/\//i.test(String(document.referrer||""));
 const active=localStorage.getItem("bd_public_beta_v19")==="1"||params.get("beta")==="1"||params.get("app")==="1"||standalone||twa;
 if(!active)throw new Error("Conta Mobile inativa");
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app);
 const page=location.pathname.split("/").pop()||"index.html";
 
 function ensureCss(){if(document.getElementById("betaAccountV23Css"))return;const link=document.createElement("link");link.id="betaAccountV23Css";link.rel="stylesheet";link.href="/beta-account-v23.css?v=20260908-40";document.head.appendChild(link)}

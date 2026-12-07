@@ -1,29 +1,8 @@
-/* HERO BANNER DESATIVADO
-   O projeto voltou ao hero original em CSS para preservar a nitidez e a funcionalidade.
-   A arte enviada anteriormente não é usada como fundo do hero.
-*/
-.hero-premium{
-  background-image:none !important;
-}
-.hero-art{
-  position:relative !important;
-  inset:auto !important;
-  width:auto !important;
-  height:auto !important;
-  min-height:430px !important;
-  pointer-events:auto !important;
-}
-.hero-art:before,.hero-art:after{
-  display:block !important;
-}
-.hero-glow,.sun,.volley-mark,.sand-line{
-  display:block !important;
-}
-.hero-badge{
-  display:flex !important;
-}
-@media(max-width:850px){
-  .hero-art{
-    min-height:300px !important;
-  }
-}
+/* =========================================================
+   hero-banner.css — DESATIVADO NA UNIFICAÇÃO DE TEMA (item 4, 2026-12-07)
+   Todo o conteúdo foi fundido em site-v8.css (sistema V8 sport,
+   canônico). Este arquivo existe só como compatibilidade: páginas
+   que ainda o carregam recebem o tema canônico pelo @import abaixo.
+   O coordenador pode remover o <link> deste arquivo no HTML.
+   ========================================================= */
+@import url('site-v8.css?v=20260924-65');

@@ -5,8 +5,8 @@ const PAGE=(location.pathname.split('/').pop()||'index.html');
 const ACTIVE=localStorage.getItem('bd_public_beta_v19')==='1'||new URLSearchParams(location.search).get('beta')==='1';
 if(!ACTIVE)throw new Error('Beta Mobile V28 inativo');
 
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app);
 let currentUser=null;
 
 document.documentElement.classList.add('beta-mobile-app');

@@ -7,8 +7,8 @@ const PANEL_PATH="z8k3v6n1.html";
 const MENU_BUTTON_ID="v34AdminPanelShortcut";
 const PROFILE_BUTTON_ID="v34AdminProfileShortcut";
 const STYLE_ID="v34AdminShortcutStyles";
-const cfg={apiKey:"AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",authDomain:"jogadores-de-volei.firebaseapp.com",projectId:"jogadores-de-volei",storageBucket:"jogadores-de-volei.firebasestorage.app",messagingSenderId:"48728914064",appId:"1:48728914064:web:1dd7aeb705319886f74015"};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app);
+import { firebaseConfig } from "./firebase-config.js";
+const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app);
 let authorizedSession=false;
 let permissionCheck=0;
 

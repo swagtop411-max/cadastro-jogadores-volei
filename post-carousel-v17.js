@@ -1,19 +1,12 @@
 import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { collection, documentId, getDocs, getFirestore, query, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import { feedImageUrl } from "./media-utils.js?v=20260909-46";
+import { firebaseConfig } from "./firebase-config.js";
 
 const page = location.pathname.split("/").pop() || "index.html";
 const supported = page === "index.html" || page === "comunidade.html";
 
 if (supported) {
-  const firebaseConfig = {
-    apiKey: "AIzaSyBMsuR0320Nz3asVRj5axXFvKJ5Ftz9COQ",
-    authDomain: "jogadores-de-volei.firebaseapp.com",
-    projectId: "jogadores-de-volei",
-    storageBucket: "jogadores-de-volei.firebasestorage.app",
-    messagingSenderId: "48728914064",
-    appId: "1:48728914064:web:1dd7aeb705319886f74015",
-  };
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
