@@ -37,6 +37,7 @@ function socialStatus(message,error=false){const el=$("uploadStatus");if(!el)ret
 function historyFromForm(){const seen=new Set(),out=[];for(const row of document.querySelectorAll("#campeonatosLista .campeonato-row")){const item={campeonato:text(row.querySelector(".campeonato-nome")?.value),colocacao:text(row.querySelector(".campeonato-colocacao")?.value),ano:text(row.querySelector(".campeonato-ano")?.value)};if(!item.campeonato&&!item.colocacao&&!item.ano)continue;const key=`${item.campeonato}|${item.colocacao}|${item.ano}`.toLowerCase();if(seen.has(key))continue;seen.add(key);out.push(item)}return out.slice(0,30)}
 function planData(userData){const id=document.querySelector('input[name="profilePlano"]:checked')?.value||"gratuito",prices={gratuito:0,bronze:9.9,prata:19.9,ouro:34.9,premium:49.9},names={gratuito:"Gratuito",bronze:"Bronze",prata:"Prata",ouro:"Ouro",premium:"Premium"},same=id===text(userData?.planoId||"gratuito"),confirmed=id!=="gratuito"&&same&&userData?.pagamentoConfirmado===true;return{plano:names[id],planoId:id,valorPlano:prices[id],planoStatus:id==="gratuito"||confirmed?"ativo":"aguardando_pagamento",pagamentoConfirmado:confirmed}}
 async function uploadFile(file,folder,maxBytes){const isStory=folder==="stories",isVideoFolder=folder==="videos";return uploadCloudinary(file,{maxBytes,allowImage:!isVideoFolder,allowVideo:isVideoFolder||isStory,tags:["cadastro-de-atletas",folder]})}
+async function ownVisibility(){if(!currentUser)return"publico";try{const snap=await getDoc(doc(db,"config_perfis",currentUser.uid));return snap.exists()&&snap.data()?.privado===true?"privado":"publico"}catch{return"publico"}}
 
 async function secureSaveProfile(){
  if(!currentUser||!$("saveProfile"))return;
@@ -64,16 +65,16 @@ async function secureSaveProfile(){
 }
 
 async function publishMedia(file,kind){
- if(!currentUser||!file)return;const caption=text($("captionInput")?.value);status("mediaStatus","Enviando mídia...");
+ if(!currentUser||!file)return;const caption=text($("captionInput")?.value),visibilidade=await ownVisibility();status("mediaStatus","Enviando mídia...");
  try{
   if(kind==="photo"){
-   const up=await uploadFile(file,"publicacoes",10*1024*1024);await addDoc(collection(db,"publicacoes"),{ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",nome:text($("name")?.value)||currentUser.displayName||"Atleta",texto:caption,imagem:up.url,imagemUrl:up.url,imagemPath:up.path,imagemMime:up.mime,imagemTamanho:up.size,legenda:caption,tipo:"imagem",armazenamento:"cloudinary",aprovado:true,status:"publicado",criadoEm:serverTimestamp()})
+   const up=await uploadFile(file,"publicacoes",10*1024*1024);await addDoc(collection(db,"publicacoes"),{ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",nome:text($("name")?.value)||currentUser.displayName||"Atleta",texto:caption,imagem:up.url,imagemUrl:up.url,imagemPath:up.path,imagemMime:up.mime,imagemTamanho:up.size,legenda:caption,tipo:"imagem",armazenamento:"cloudinary",visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp()})
   }else if(kind==="video"){
-   const up=await uploadFile(file,"videos",45*1024*1024);await addDoc(collection(db,"videos"),{ownerUid:currentUser.uid,nome:text($("name")?.value)||currentUser.displayName||"Atleta",videoUrl:up.url,videoPath:up.path,videoMime:up.mime,videoTamanho:up.size,legenda:caption,aprovado:true,status:"publicado",criadoEm:serverTimestamp()})
+   const up=await uploadFile(file,"videos",45*1024*1024);await addDoc(collection(db,"videos"),{ownerUid:currentUser.uid,nome:text($("name")?.value)||currentUser.displayName||"Atleta",videoUrl:up.url,videoPath:up.path,videoMime:up.mime,videoTamanho:up.size,legenda:caption,visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp()})
   }else{
-   const up=await uploadFile(file,"stories",45*1024*1024),mediaType=up.mime.startsWith("video/")?"video":"image";await addDoc(collection(db,"stories"),{ownerUid:currentUser.uid,nome:text($("name")?.value)||currentUser.displayName||"Atleta",mediaUrl:up.url,mediaPath:up.path,mediaType,legenda:caption,tipo:mediaType,aprovado:true,status:"publicado",criadoEm:serverTimestamp(),expiraEm:new Date(Date.now()+24*60*60*1000)})
+   const up=await uploadFile(file,"stories",45*1024*1024),mediaType=up.mime.startsWith("video/")?"video":"image";await addDoc(collection(db,"stories"),{ownerUid:currentUser.uid,nome:text($("name")?.value)||currentUser.displayName||"Atleta",mediaUrl:up.url,mediaPath:up.path,mediaType,legenda:caption,tipo:mediaType,visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp(),expiraEm:new Date(Date.now()+24*60*60*1000)})
   }
-  status("mediaStatus","Publicado com sucesso.");if($("captionInput"))$("captionInput").value=""
+  status("mediaStatus","Enviado para moderação. O conteúdo aparece após a aprovação.");if($("captionInput"))$("captionInput").value=""
  }catch(error){console.error("Publicação Cloudinary:",error);status("mediaStatus",error?.message||"Não foi possível publicar a mídia.",true)}
 }
 
@@ -95,15 +96,15 @@ async function publishFromPublicProfile(){
  const file=selectedSocialFile();if(!file){socialStatus("Selecione uma mídia antes de publicar.",true);return}
  const button=$("postMediaBtn"),caption=text($("captionInput")?.value),nome=text($("name")?.textContent)||currentUser.displayName||"Atleta";if(button)button.disabled=true;socialStatus("Publicando...");
  try{
-  const isVideo=file.type.startsWith("video/"),up=await uploadCloudinary(file,{maxBytes:isVideo?45*1024*1024:10*1024*1024,allowImage:true,allowVideo:true,tags:["cadastro-de-atletas",socialPublishType==="story"?"stories":isVideo?"videos":"publicacoes"]});
+  const isVideo=file.type.startsWith("video/"),up=await uploadCloudinary(file,{maxBytes:isVideo?45*1024*1024:10*1024*1024,allowImage:true,allowVideo:true,tags:["cadastro-de-atletas",socialPublishType==="story"?"stories":isVideo?"videos":"publicacoes"]}),visibilidade=await ownVisibility();
   if(socialPublishType==="story"){
-   const mediaType=isVideo?"video":"image";await addDoc(collection(db,"stories"),{ownerUid:currentUser.uid,nome,mediaUrl:up.url,mediaPath:up.path,mediaType,tipo:mediaType,legenda:caption,aprovado:true,status:"publicado",criadoEm:serverTimestamp(),expiraEm:new Date(Date.now()+24*60*60*1000)})
+   const mediaType=isVideo?"video":"image";await addDoc(collection(db,"stories"),{ownerUid:currentUser.uid,nome,mediaUrl:up.url,mediaPath:up.path,mediaType,tipo:mediaType,legenda:caption,visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp(),expiraEm:new Date(Date.now()+24*60*60*1000)})
   }else if(isVideo){
-   await addDoc(collection(db,"videos"),{ownerUid:currentUser.uid,nome,videoUrl:up.url,videoPath:up.path,videoMime:up.mime,videoTamanho:up.size,legenda:caption,aprovado:true,status:"publicado",criadoEm:serverTimestamp()})
+   await addDoc(collection(db,"videos"),{ownerUid:currentUser.uid,nome,videoUrl:up.url,videoPath:up.path,videoMime:up.mime,videoTamanho:up.size,legenda:caption,visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp()})
   }else{
-   await addDoc(collection(db,"publicacoes"),{ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",nome,texto:caption||"Foto publicada pelo atleta.",imagem:up.url,imagemUrl:up.url,imagemPath:up.path,imagemMime:up.mime,imagemTamanho:up.size,legenda:caption,tipo:"imagem",armazenamento:"cloudinary",aprovado:true,status:"publicado",criadoEm:serverTimestamp()})
+   await addDoc(collection(db,"publicacoes"),{ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",nome,texto:caption||"Foto publicada pelo atleta.",imagem:up.url,imagemUrl:up.url,imagemPath:up.path,imagemMime:up.mime,imagemTamanho:up.size,legenda:caption,tipo:"imagem",armazenamento:"cloudinary",visibilidade,aprovado:false,status:"pendente",criadoEm:serverTimestamp()})
   }
-  socialStatus("Publicado com sucesso.");clearCapturedMedia();setTimeout(()=>location.reload(),450)
+  socialStatus("Enviado para moderação. O conteúdo aparece após a aprovação.");clearCapturedMedia();setTimeout(()=>location.reload(),450)
  }catch(error){console.error("Perfil social Cloudinary:",error);socialStatus(error?.message||"Não foi possível publicar a mídia.",true)}finally{if(button)button.disabled=false}
 }
 
