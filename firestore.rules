@@ -336,6 +336,13 @@ service cloud.firestore {
       allow delete: if isAdmin() || isOwner(uid);
     }
 
+    // Configuração pública do app (ex.: config/pagamento com a chave Pix).
+    // Leitura só com login (o pagamento exige login + 18 anos); escrita só admin.
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /bloqueios/{ownerUid}/usuarios/{blockedUid} {
       allow read: if isAdmin() || isOwner(ownerUid);
       allow create: if isOwner(ownerUid)
